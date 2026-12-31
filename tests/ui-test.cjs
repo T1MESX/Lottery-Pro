@@ -77,16 +77,36 @@ async function run(browser,origin,offline) {
             await capture('console-demo');
         }
         await page.click('#themeBtn');
-        if (!offline) await capture('console-night');
+        if (!offline) {
+            await page.mouse.move(1,1);
+            await capture('console-night');
+            await documentPreview('night',page);
+        }
         const popup = context.waitForEvent('page');
         await page.click('#btnDirector');
         const screen = await popup;
-        await screen.getByText(title,{exact:true}).waitFor();
-        if (!offline) await capture('audience-ready',screen);
+        await screen.locator('#activityTitle').filter({hasText:title}).waitFor();
+        await screen.setViewportSize({width:1280,height:720});
+        const stage = await screen.evaluate(()=>({
+            titleSize:parseFloat(getComputedStyle(document.querySelector('#activityTitle')).fontSize),
+            card:document.querySelector('.slip').getBoundingClientRect().width,
+            height:document.documentElement.scrollHeight
+        }));
+        console.log('Audience dimensions',stage);
+        assert(stage.titleSize>=42 && stage.card>=125 && stage.height<=721);
+        if (!offline) {
+            await capture('audience-ready',screen);
+            await documentPreview('ready',screen);
+            const png = await page.locator('.mark').screenshot();
+            await page.locator('#prizeImage').setInputFiles({name:'ticket.png',mimeType:'image/png',buffer:png});
+            await screen.locator('#screenPrizePreview img').waitFor();
+            await page.click('#btnRemoveImg');
+            await screen.locator('#screenPrizePreview img').waitFor({state:'detached'});
+        }
         await input.fill('星光之夜 · 现场抽奖');
         assert.equal(await screen.locator('#activityTitle').textContent(),title);
         await input.blur();
-        await screen.getByText('星光之夜 · 现场抽奖',{exact:true}).waitFor();
+        await screen.locator('#activityTitle').filter({hasText:'星光之夜 · 现场抽奖'}).waitFor();
         await page.click('#inspectPool');
         await page.click('#poolNext');
         assert.equal(await text('poolPage'),'2 / 3');
@@ -94,12 +114,15 @@ async function run(browser,origin,offline) {
         assert.equal(await page.locator('.pool-badge').count(),1);
         assert.equal(await screen.locator('#poolModal').count(),0);
         await page.keyboard.press('Escape');
-        await page.click('#controlBtn');
+        const startOrStop = ()=>offline ? page.keyboard.press('Space') : page.click('#controlBtn');
+        await startOrStop();
         await screen.locator('#numberDisplay:not(.waiting) span').first().waitFor();
-        await page.click('#controlBtn');
+        assert(await page.locator('#workspaceHead').evaluate(el=>el.inert));
+        await startOrStop();
         await screen.locator('#resultModal').waitFor();
         const winners = await page.locator('#modalNumber span').allTextContents();
         assert.equal(new Set(winners).size,3);
+        assert.equal(await screen.locator('#resultEvent').textContent(),'星光之夜 · 现场抽奖');
         assert.deepEqual(await screen.locator('#modalNumber span').allTextContents(),winners);
         assert.equal(await text('leftTotal'),'97');
         if (!offline) {
@@ -110,7 +133,8 @@ async function run(browser,origin,offline) {
             await page.waitForFunction(()=>document.querySelector('#notice').innerText.includes('复制'));
             assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),winners.join('\n'));
         }
-        await page.click('#modalCloseBtn');
+        if (offline) await page.keyboard.press('Enter');
+        else await page.click('#modalCloseBtn');
         await screen.locator('#resultModal').waitFor({state:'hidden'});
         if (!offline) {
             await page.locator('.preset-item').nth(1).click();
@@ -164,6 +188,14 @@ async function run(browser,origin,offline) {
         assert.equal(await page.locator('#statsBtn').isVisible(),false);
         await page.setViewportSize({width:390,height:844});
         await capture('english-mobile');
+        await input.fill('星光之夜 · 现场抽奖'.repeat(5));
+        await input.press('Enter');
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=390));
+        await page.click('#inspectPool');
+        await page.fill('#poolQuery','林夏');
+        await page.locator('.pool-badge').click();
+        assert.equal(await text('leftTotal'),'2');
+        await page.click('#poolCloseBtn');
         await page.locator('#importStateInput').setInputFiles(await backup.path());
         await page.waitForFunction(()=>document.getElementById('leftTotal').textContent==='97');
         assert.equal(await input.inputValue(),state.eventName);

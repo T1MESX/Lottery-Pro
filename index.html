@@ -35,7 +35,8 @@
         :focus-visible {outline:3px solid #a3844c88;outline-offset:3px}
         a {color:inherit;text-decoration:none;display:inline-flex}
         h1,h2,h3,h4,p,ul {margin:0;padding:0}
-        [hidden],body.zh .lang-en,body.en .lang-zh,.symbols,.sr,summary::-webkit-details-marker {display:none!important}
+        [hidden],body.zh .lang-en,body.en .lang-zh,.symbols,.sr {display:none!important}
+        summary::-webkit-details-marker {display:none}
         summary {list-style:none}
         .ico {flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
         .ico-down {width:14px;height:14px}
@@ -243,6 +244,10 @@
         .modal-content h2 {justify-content:center;font-size:23px;gap:7px}
         #resultModal .modal-content {width:min(840px,100%);background:radial-gradient(ellipse at top,#303e58,#152037 72%);border:1px solid #cfaf73;color:#eed5a6;padding:36px 24px}
         #resultModal h2 {font:600 clamp(29px,3vw,44px)/1.4 var(--serif);letter-spacing:.12em}
+        #resultEvent {font-size:clamp(14px,1.35vw,20px);color:#edd5abbf;line-height:1.5;letter-spacing:.09em;margin:0 auto 12px;overflow-wrap:anywhere;text-wrap:balance}
+        #resultEvent:empty {display:none}
+        .screen-mode #resultEvent {font-size:clamp(18px,1.9vw,54px);margin-bottom:2vh}
+        #resultModal .rating {color:#dfb876;letter-spacing:.08em;font-size:.8em;white-space:nowrap;vertical-align:.12em}
         #resultModal h2:before,#resultModal h2:after {content:"✦";font-size:17px;color:#e0ba79;margin:0 9px}
         .modal-number {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:15px;margin:23px auto;overflow:auto;max-height:45dvh}
         .modal-number>span {max-width:100%;font-size:clamp(24px,3vw,48px)}
@@ -271,9 +276,14 @@
         .screen-mode main,.screen-mode .main-wrapper,.screen-mode .lottery-panel {display:block;width:100%;margin:0}
         .screen-mode .stage {min-height:100dvh;border-radius:0;gap:4vh;padding:8vh 4vw}
         .screen-mode .stage-top,.screen-mode .stage-foot,.screen-mode .modal-actions {display:none}
-        .screen-mode #activityTitle {font-size:clamp(32px,4.5vw,110px)}
-        .screen-mode .long-title #activityTitle {font-size:clamp(23px,3vw,76px)}
-        .screen-mode .slip {width:min(15vw,24vh);font-size:min(11vw,18vh);border-radius:16px}
+        .screen-mode .stage #activityTitle {font-size:clamp(30px,min(4.1vw,8vh),108px);text-wrap:balance}
+        .screen-mode .stage-heading {max-width:96%;gap:2vw}
+        .screen-mode .ornament {width:7vw}
+        .screen-mode .stage.long-title #activityTitle {font-size:clamp(22px,min(2.7vw,5vh),72px)}
+        .screen-mode .display.waiting {gap:min(2vw,4vh)}
+        .screen-mode .display.waiting .slip {width:min(15vw,20vh);font-size:min(10vw,13vh);border-radius:16px}
+        .screen-mode .stage:has(#screenPrizePreview img) .slip {width:min(12vw,14vh);font-size:min(9vw,10vh)}
+        .screen-mode .stage:has(#screenPrizePreview img) {padding:5vh 4vw;gap:2vh}
         .screen-mode .display {max-height:55vh}
         .screen-mode .display:not(.waiting)>span {font-size:clamp(24px,4.7vw,105px)}
         .screen-mode .display:not(.waiting)>span:only-child {font-size:clamp(50px,9vw,200px)}
@@ -356,7 +366,15 @@
             .panel {padding:16px}
             .switches {gap:15px;flex-wrap:wrap}
             .modal-content {padding:20px 14px}
-            .stage.long-title .ornament {display:none}
+            .stage.long-title .ornament,.stage.named .ornament {display:none}
+            .stage.named .stage-heading {max-width:99%}
+            .stage.named #activityTitle {font-size:clamp(18px,5.35vw,23px);letter-spacing:.045em;text-wrap:balance}
+            .stage.long-title #activityTitle {font-size:18px}
+            #notice {width:max-content;max-width:90vw;text-align:center}
+            #resultModal .modal-content {padding:26px 14px}
+            #resultModal h2 {font-size:clamp(20px,6vw,32px);letter-spacing:.05em}
+            #resultModal h2:before,#resultModal h2:after {margin:0 2px}
+            #eventName,input:not([type=file],[type=range],[type=checkbox]),textarea {font-size:16px}
             .modal-actions {gap:10px}
             #copyWinners,#modalCloseBtn {padding:0 15px}
             .screen-mode .display:not(.waiting)>span {font-size:19px;padding:4px}
@@ -382,7 +400,8 @@
     </style>
     <script>
         (function() {
-            const override = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem('pro_lottery_session_theme');
+            let override = new URLSearchParams(location.search).get('theme');
+            try { override ||= sessionStorage.getItem('pro_lottery_session_theme'); } catch {}
             const auto = matchMedia('(prefers-color-scheme: dark)').matches;
             document.documentElement.dataset.theme = ['dark','light'].includes(override) ? override : auto ? 'dark' : 'light';
         })();
@@ -601,7 +620,7 @@
         </div>
         <footer id="footerText">
             <button id="guideBtn" onclick="document.getElementById('guide').showModal()"><svg class="ico ico-keys" aria-hidden="true"><use href="#i-keys"/></svg><span class="lang-zh">快捷键与使用说明</span><span class="lang-en">Shortcuts & help</span></button>
-            <span><span class="lang-zh">本地运行</span><span class="lang-en">Local processing</span> · <a href="https://github.com/T1MESX/Lottery-Pro" target="_blank" rel="noopener">T1MESX</a> <span id="versionText"></span></span>
+            <span><span id="footerOrg"></span> · <a href="https://github.com/T1MESX/Lottery-Pro" target="_blank" rel="noopener">T1MESX</a> <span id="versionText"></span></span>
         </footer>
     </main>
     <dialog id="guide">
@@ -619,6 +638,7 @@
     <div class="modal" id="resultModal">
         <div class="modal-content" id="modalBox">
             <div id="shakeContainer">
+                <div id="resultEvent"></div>
                 <h2><span class="lang-zh">恭喜中奖</span><span class="lang-en">Congratulations</span></h2>
                 <div id="modalPrizeInfo"></div>
                 <div class="modal-number" id="modalNumber"></div>
@@ -661,8 +681,8 @@
         const SYS_CONFIG = {
             version: "v4.2.2-dev",
             imageCompression: {maxWidth:800, maxHeight:800, quality:0.95},
-            zh: {subTitle:"幸运抽奖"},
-            en: {subTitle:"Lucky Draw"}
+            zh: {mainTitle:"抽奖控制台", subTitle:"幸运抽奖", footerOrg:"本地运行"},
+            en: {mainTitle:"Draw console", subTitle:"Lucky Draw", footerOrg:"Local processing"}
         };
 
         // ================= 9. 全局状态变量 =================
@@ -830,10 +850,12 @@
         function renderTitle(title = getCoreActivityTitle()) {
             $('activityTitle').textContent = title;
             $('stage').classList.toggle('long-title', title.length > 18);
+            $('stage').classList.toggle('named', title.length > 7);
         }
         function setEventName(value) {
             eventName = typeof value === 'string' ? value.trim().slice(0,60) : '';
             if ($('eventName')) $('eventName').value = eventName;
+            $('resultEvent').textContent = eventName;
             renderTitle();
             if (!isScreenMode) sendSignal('TITLE', eventName);
         }
@@ -935,9 +957,16 @@
             renderTitle();
             updateThemeUI(document.documentElement.dataset.theme);
             if (isScreenMode) return;
+            $('deskName').textContent = SYS_CONFIG[currentLang].mainTitle;
+            $('footerOrg').textContent = SYS_CONFIG[currentLang].footerOrg;
+            document.title = 'Lottery Pro · ' + SYS_CONFIG[currentLang].mainTitle;
+            renderStars(currentStars);
             $('eventName').placeholder = tr('输入活动名称','Enter event name');
             $('prizeNote').placeholder = tr('例如，一等奖','e.g. First prize');
             $('excludeNum').placeholder = tr('例如 4, 8-12, 44','e.g. 4, 8-12, 44');
+            const steps = document.querySelectorAll('.stepper button');
+            steps[0].setAttribute('aria-label',tr('减少每轮人数','Decrease winners per draw'));
+            steps[1].setAttribute('aria-label',tr('增加每轮人数','Increase winners per draw'));
             $('numberDisplay').title = tr('双击查看候选池','Double-click to inspect candidates');
             $('poolQuery').placeholder = tr('搜索号码或姓名','Search by number or name');
             $('poolQuery').setAttribute('aria-label',$('poolQuery').placeholder);
@@ -1147,7 +1176,6 @@
         });
 
         function initGlobalConfig() {
-            document.title = 'Lottery Pro · ' + tr('抽奖控制台','Draw console');
             drawFrame();
             updateWaitingText();
             if (isScreenMode) {
@@ -1205,10 +1233,10 @@
             setAttr('themeBtn', 'title', isZh ? "切换暗黑/明亮模式 (快捷键: D)" : "Toggle Dark/Light Mode (Hotkey: D)");
             setAttr('fullscreenBtn', 'title', isZh ? "切换全屏 (快捷键: F)" : "Toggle Fullscreen (Hotkey: F)");
             setAttr('loadMusicBtn', 'title', isZh ? "导入本地音频 (.mp3, .flac)\n支持拖拽音频文件至此区" : "Load Audio files (.mp3, .flac)\nDrag & Drop supported");
-            setAttr('musicBtn', 'title', isZh ? "切换音乐播放/暂停 (快捷键: M)" : "Toggle Music (Hotkey: M)");
+            setAttr('musicBtn', 'title', isZh ? "开启或关闭音频 (快捷键: M)" : "Toggle audio (Hotkey: M)");
             setAttr('btnExportState', 'title', isZh ? "导出当前所有数据与设置快照" : "Export all data & settings snapshot");
             setAttr('btnImportState', 'title', isZh ? "导入备份的状态快照" : "Import state snapshot backup");
-            setAttr('addPresetBtn', 'title', isZh ? "将当前的设置保存为一个快捷页签" : "Save current left-side settings as a quick preset tab");
+            setAttr('addPresetBtn', 'title', isZh ? "将当前设置保存为预设奖项" : "Save current left-side settings as a quick preset tab");
             setAttr('btnGeneratePoster', 'title', isZh ? "生成包含指定有效记录的海报 (.png)" : "Generate poster of recent specified valid records (.png)");
             setAttr('btnExportLog', 'title', isZh ? "导出全部历史与审计日志 (.csv)" : "Export all history and audit logs (.csv)");
 
@@ -1252,7 +1280,7 @@
             updateThemeUI(newTheme);
 
             // 💡 改用 sessionStorage：只在当前网页有效，关掉网页即恢复“自动跟随”
-            sessionStorage.setItem('pro_lottery_session_theme', newTheme);
+            try { sessionStorage.setItem('pro_lottery_session_theme', newTheme); } catch {}
             if(!isScreenMode) sendSignal('THEME', newTheme);
         }
 
@@ -1262,7 +1290,8 @@
 
             updateThemeUI(document.documentElement.dataset.theme);
             mediaQuery.addEventListener('change', e => {
-                if (isScreenMode || sessionStorage.getItem('pro_lottery_session_theme')) return;
+                if (isScreenMode) return;
+                try { if (sessionStorage.getItem('pro_lottery_session_theme')) return; } catch {}
                 updateThemeUI(e.matches ? 'dark' : 'light');
                 sendSignal('THEME',document.documentElement.dataset.theme);
             });
@@ -1277,7 +1306,9 @@
         function snapshot() {
             const volEl = $('volSlider');
             return {
-                eventName, presetModeOnly:$('presetModeOnly').checked, activePresetId, prePresetState,
+                eventName, presetModeOnly:$('presetModeOnly').checked, activePresetId,
+                prePresetState:activePresetId ? prePresetState : null,
+                prizeImage:activePresetId ? null : currentImageBase64,
                 min: lastMin, max: lastMax, batch: lastBatch, exclude: lastExclude,
                 noRepeat: document.getElementById('noRepeat').checked, drawn: globalDrawnHistory,
                 drawCount: drawCount, logs: globalAuditLogs,
@@ -1298,8 +1329,9 @@
         }
 
         function loadState() {
-            const raw = localStorage.getItem('pro_lottery_state'); if(!raw) return;
             try {
+                const raw = localStorage.getItem('pro_lottery_state');
+                if (!raw) return;
                 const state = JSON.parse(raw);
                 if(isScreenMode) return; // 💡 大屏不再从抽奖数据里恢复主题，交给独立引擎
 
@@ -1312,36 +1344,43 @@
                 }
 
                 const hasSession = state.drawn?.length || state.presets?.length || state.customPoolOrigin?.length || state.logs?.length;
-                if (!hasSession || confirm(t('stateRestore'))) {
-                    setEventName(state.eventName);
-                        document.getElementById('minNum').value = lastMin = state.min || 1;
-                        document.getElementById('maxNum').value = lastMax = state.max || 100;
-                        document.getElementById('batchNum').value = lastBatch = state.batch || 1;
-                        document.getElementById('excludeNum').value = lastExclude = state.exclude || '';
-                        document.getElementById('noRepeat').checked = state.noRepeat !== undefined ? state.noRepeat : true;
-
-                        globalDrawnHistory = state.drawn || [];
-                        drawCount = state.drawCount || 0;
-                        globalAuditLogs = state.logs || [];
-                    renderHistory();
-
-                        currentStars = state.currentStars || 0; renderStars(currentStars);
-                        lastPrizeNote = state.lastPrizeNote || '';
-                    $('prizeNote').value = lastPrizeNote;
-                        isCustomPool = state.isCustomPool || false;
-                        customPoolOrigin = state.customPoolOrigin || [];
-                        customPoolExcluded = state.customPoolExcluded || [];
-                        presets = state.presets || [];
-                    $('presetModeOnly').checked = state.presetModeOnly ?? presets.some(p => !p.drawn);
-                    if (state.activePresetId && presets.some(p => p.id === state.activePresetId && !p.drawn)) {
-                        prePresetState = state.prePresetState || {note:'',batch:1,stars:0,image:null};
-                        loadPreset(state.activePresetId);
-                    }
-                        toggleListModeUI(isCustomPool);
-                        updateStatsBoard(); renderPresets();
-                    } else { localStorage.removeItem('pro_lottery_state'); }
-
-            } catch(e) { console.error("Restore failed", e); }
+                if (hasSession && !confirm(t('stateRestore'))) {
+                    localStorage.removeItem('pro_lottery_state');
+                    return;
+                }
+                setEventName(state.eventName);
+                $('minNum').value = lastMin = state.min || 1;
+                $('maxNum').value = lastMax = state.max || 100;
+                $('batchNum').value = lastBatch = state.batch || 1;
+                $('excludeNum').value = lastExclude = state.exclude || '';
+                $('noRepeat').checked = state.noRepeat ?? true;
+                globalDrawnHistory = state.drawn || [];
+                drawCount = state.drawCount || 0;
+                globalAuditLogs = state.logs || [];
+                renderHistory();
+                currentStars = state.currentStars || 0;
+                renderStars(currentStars);
+                $('prizeNote').value = lastPrizeNote = state.lastPrizeNote || '';
+                isCustomPool = state.isCustomPool || false;
+                customPoolOrigin = state.customPoolOrigin || [];
+                customPoolExcluded = state.customPoolExcluded || [];
+                presets = state.presets || [];
+                $('presetModeOnly').checked = state.presetModeOnly ?? presets.some(p => !p.drawn);
+                if (state.activePresetId && presets.some(p => p.id === state.activePresetId && !p.drawn)) {
+                    prePresetState = state.prePresetState || {note:'',batch:1,stars:0,image:null};
+                    loadPreset(state.activePresetId);
+                } else if (state.prizeImage) {
+                    currentImageBase64 = state.prizeImage;
+                    $('previewImg').src = currentImageBase64;
+                    $('imgPreviewBox').style.display = 'block';
+                }
+                toggleListModeUI(isCustomPool);
+                updateStatsBoard();
+                renderPresets();
+            } catch (err) {
+                console.warn('Restore failed',err);
+                notify(tr('无法读取本地进度，请使用快照备份','Local storage unavailable. Use snapshots.'));
+            }
         }
 
         function exportState() {
@@ -1487,7 +1526,7 @@
             if (isScreenMode) return;
 
             const prizeArea = document.getElementById('prizeInputWrap');
-            const displayArea = document.getElementById('numberDisplay');
+            const displayArea = document.getElementById('stage');
             const importBtn = document.getElementById('importBtnUI');
             const musicBtn = document.getElementById('loadMusicBtn');
             const importStateBtn = document.getElementById('btnImportState');
@@ -1567,7 +1606,7 @@
         const importListInput = document.getElementById('importListInput');
         if (importListInput) {
             importListInput.addEventListener('change', function(e) {
-                if (isRunning || isSettling) return;
+                if (isRunning || isSettling || isAnyModalOpen()) return;
                 const file = e.target.files[0];
                 if (!file) return;
                 const reader = new FileReader();
@@ -1653,6 +1692,11 @@
         }
 
         // ================= 16. 图片处理与奖项预设引擎 =================
+        async function syncPrizeImage() {
+            await checkAndSaveActivePreset();
+            saveState();
+            broadcastPrize($('prizeNote').value.trim(),currentStars,currentImageBase64,$('batchNum').value);
+        }
         const prizeImageInput = document.getElementById('prizeImage');
         if (prizeImageInput) {
             prizeImageInput.addEventListener('change', function(e) {
@@ -1667,7 +1711,7 @@
                             currentImageBase64 = evt.target.result;
                             if(imgPreview) imgPreview.src = currentImageBase64;
                             if(box) box.style.display = 'block';
-                            checkAndSaveActivePreset();
+                            syncPrizeImage();
                         };
                         reader.readAsDataURL(file);
                     } else {
@@ -1695,7 +1739,7 @@
                                 currentImageBase64 = canvas.toDataURL('image/webp', 0.92);
                                 if(imgPreview) imgPreview.src = currentImageBase64;
                                 if(box) box.style.display = 'block';
-                                checkAndSaveActivePreset();
+                                syncPrizeImage();
                             };
                             img.src = evt.target.result;
                         };
@@ -1716,11 +1760,7 @@
             if(imgPreview) imgPreview.src = '';
             if(box) box.style.display = 'none';
             if(prizeImg) prizeImg.value = '';
-            checkAndSaveActivePreset();
-
-            const pn = document.getElementById('prizeNote');
-            const bn = document.getElementById('batchNum');
-            broadcastPrize(pn ? pn.value.trim() : '', currentStars, null, bn ? bn.value : 1);
+            syncPrizeImage();
         }
 
         const pvImg = document.getElementById('previewImg');
@@ -1796,9 +1836,10 @@
             if (currentStars !== p.stars) { p.stars = currentStars; isModified = true; }
 
             if (currentImageBase64 !== p.image) {
-                let comp = await forceLowResCompress(currentImageBase64);
+                const original = currentImageBase64;
+                const comp = await forceLowResCompress(original);
                 p.image = comp;
-                currentImageBase64 = comp;
+                if (activePresetId===p.id && currentImageBase64===original) currentImageBase64 = comp;
                 isModified = true;
             }
 
@@ -1851,7 +1892,8 @@
                 activePresetId = null;
                 rollbackToPrePresetState();
                 renderPresets();
-                broadcastPrize('', 0, null, 1);
+                broadcastPrize($('prizeNote').value.trim(), currentStars, currentImageBase64, $('batchNum').value);
+                saveState();
                 return;
             }
 
@@ -1867,6 +1909,7 @@
             }
 
             loadPreset(id);
+            saveState();
         }
 
         window.movePreset = function(event, id, dir) {
@@ -2203,7 +2246,7 @@
         document.addEventListener('keydown', function(event) {
             if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey ||
                 event.altKey || $('guide')?.open || event.target.closest('input, textarea, [contenteditable]')) return;
-            if (event.key==='Enter' && event.target.closest('button') && event.target.id!=='controlBtn') return;
+            if (event.key==='Enter' && event.target.closest('button,summary') && event.target.id!=='controlBtn') return;
             if (event.code==='Space' && event.target.closest('button,summary') && event.target.matches(':focus-visible') &&
                 event.target.id !== 'controlBtn' && !isRunning) return;
             if (isScreenMode) {
@@ -2394,7 +2437,7 @@
             if (!isRunning) {
                 const pmEl = document.getElementById('presetModeOnly');
                 if (pmEl && pmEl.checked && !activePresetId) {
-                    alert(currentLang === 'zh' ? '🚫 预设安全锁已开启：请先在右侧选择一个 [奖池页签] 再按空格抽奖！' : '🚫 Preset Mode ON: Select a preset tab first!');
+                    alert(currentLang === 'zh' ? '已开启「仅抽预设奖项」，请先选择一个奖项。' : 'Presets only is on. Choose a prize first.');
                     return;
                 }
                 if (pInput && !pInput.value) pInput.classList.add('hide-placeholder');
@@ -2592,7 +2635,7 @@
 
                     let pHtml = '';
                     if (note || stars > 0 || activeImgBase64) {
-                        const sStr = (stars > 0) ? '<span style="color:#f59e0b; text-shadow: 0 2px 4px rgba(245,158,11,0.3);">★</span>'.repeat(stars) + '<span style="color:var(--text-light);">★</span>'.repeat(5-stars) : '';
+                        const sStr = stars > 0 ? '<span class="rating">' + '★'.repeat(stars) + '</span>' : '';
                         const imgHtml = activeImgBase64 ? `<img src="${escapeText(activeImgBase64)}" class="modal-prize-img-preview">` : '';
                         const nStr = note ? `${escapeText(note)}` : '';
                         let textPart = (note || stars > 0) ? `<div class="modal-prize-highlight-text">${nStr}&nbsp;&nbsp;<span style="font-size:1.1em;">${sStr}</span></div>` : '';
