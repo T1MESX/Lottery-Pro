@@ -114,8 +114,10 @@ async function run(browser,origin,offline) {
         assert.equal(await page.locator('.pool-badge').count(),1);
         assert.equal(await screen.locator('#poolModal').count(),0);
         await page.keyboard.press('Escape');
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'controlBtn');
         const startOrStop = ()=>offline ? page.keyboard.press('Space') : page.click('#controlBtn');
         await startOrStop();
+        assert(await page.locator('#controlBtn.stop').isVisible());
         await screen.locator('#numberDisplay:not(.waiting) span').first().waitFor();
         assert(await page.locator('#workspaceHead').evaluate(el=>el.inert));
         await startOrStop();
@@ -203,7 +205,7 @@ async function run(browser,origin,offline) {
     } catch(err) {
         await capture('failure-'+(offline?'file':'http')).catch(()=>{});
         for (const tab of context.pages()) console.log('UI state',await tab.evaluate(()=>({
-            mode:location.protocol, title:document.querySelector('#activityTitle')?.textContent,
+            mode:location.protocol, focus:document.activeElement.id, title:document.querySelector('#activityTitle')?.textContent,
             origin:location.origin, paired:!!window.opener, status:document.querySelector('#notice')?.textContent
         })).catch(()=>({})));
         throw err;

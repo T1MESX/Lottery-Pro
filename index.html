@@ -232,6 +232,8 @@
         footer {justify-content:space-between;padding:20px 2px 30px;color:var(--text-light);font-size:12px}
         footer button {font-size:12px}
         footer .ico {height:16px}
+        #sysClock {font-variant-numeric:tabular-nums}
+        @media(max-width:735px) {#sysClock {display:none}}
         #guide {width:min(92vw,560px);padding:26px}
         #guide p {margin-top:16px;line-height:1.8;color:var(--text-muted)}
         .keys {gap:6px;flex-wrap:wrap}
@@ -620,6 +622,7 @@
         </div>
         <footer id="footerText">
             <button id="guideBtn" onclick="document.getElementById('guide').showModal()"><svg class="ico ico-keys" aria-hidden="true"><use href="#i-keys"/></svg><span class="lang-zh">快捷键与使用说明</span><span class="lang-en">Shortcuts & help</span></button>
+            <time id="sysClock"></time>
             <span><span id="footerOrg"></span> · <a href="https://github.com/T1MESX/Lottery-Pro" target="_blank" rel="noopener">T1MESX</a> <span id="versionText"></span></span>
         </footer>
     </main>
@@ -1194,7 +1197,11 @@
             $('batchNum').addEventListener('input',updateDrawUI);
             $('batchNum').addEventListener('blur',updateDrawUI);
             $('presetModeOnly').addEventListener('change',saveState);
-            $('poolQuery').addEventListener('keydown',e => { if (e.key === 'Escape') closePoolModal(); });
+            $('poolQuery').addEventListener('keydown',e => {
+                if (e.key !== 'Escape' || e.isComposing) return;
+                e.preventDefault();
+                closePoolModal();
+            });
             $('numberDisplay').addEventListener('dblclick',showCandidates);
             document.addEventListener('click',e => {
                 document.querySelectorAll('.dropdown[open]').forEach(menu => {
@@ -2233,7 +2240,10 @@
             if(clk) clk.textContent = `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
             return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
         }
-        setInterval(updateClock, 1000);
+        if (!isScreenMode) {
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
 
         function isAnyModalOpen() {
             const rm = document.getElementById('resultModal');
@@ -2675,15 +2685,18 @@
             updateWaitingText();
 
             if (!isScreenMode) {
+                $('controlBtn').focus({preventScroll:true});
                 sendSignal('CLOSE_MODAL', {});
                 broadcastPrize($('prizeNote').value.trim(), currentStars, currentImageBase64, $('batchNum').value);
             }
         }
 
         function closePoolModal() {
-            const m = document.getElementById('poolModal');
-            if(m) m.style.display = 'none';
-            sendSignal('CLOSE_POOL', {});
+            const modal = $('poolModal');
+            if (!modal || modal.style.display !== 'flex') return;
+            modal.style.display = 'none';
+            // Transfer focus immediately so a fast Space keystroke reaches the draw button.
+            $('controlBtn').focus({preventScroll:true});
         }
 
         function resetPoolWithPrompt() {
