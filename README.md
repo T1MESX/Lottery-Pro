@@ -1,139 +1,97 @@
-# 🍿 Lottery Pro - 网页抽奖终端
+[![Lottery Pro · 控制台与观众大屏同步显示中奖号码](docs/images/dual-screen.svg)](https://t1mesx.github.io/Lottery-Pro/)
 
-[🇨🇳 中文版](#-中文说明) | [🇺🇸 English](#-english-documentation)
+<div align="center">
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Zero Dependency](https://img.shields.io/badge/Zero_Dependencies-4CAF50?style=for-the-badge)
-![Offline Sandbox](https://img.shields.io/badge/100%25_Offline_Sandbox-3498db?style=for-the-badge)
-![CSPRNG Secure](https://img.shields.io/badge/Security-CSPRNG_Engine-8e44ad?style=for-the-badge)
+**[▶ 在线抽奖](https://t1mesx.github.io/Lottery-Pro/)**　 · 　[下载源码 ZIP](https://github.com/T1MESX/Lottery-Pro/archive/refs/heads/main.zip)　 · 　[版本记录](https://github.com/T1MESX/Lottery-Pro/releases)　 · 　[反馈问题](https://github.com/T1MESX/Lottery-Pro/issues)　 · 　[English](docs/README.en.md)
 
-Lottery Pro 是一款**纯前端（SPA）、零依赖、开箱即用**的轻量级无服务器抽奖系统。可用于满足各类年会、展会活动及发布会中的抽奖需要，同时提供跨屏同步的多媒体交互体验。
+**https://t1mesx.github.io/Lottery-Pro/**
 
-无需繁琐的数据库配置，无需安装任何服务端环境。**下载单个 `HTML` 文件，双击即可运行。**
+</div>
 
----
+# Lottery Pro · 现场抽奖工具
 
-## 🇨🇳 中文说明
+Lottery Pro 是一款适合年会、展会和社群活动的开源网页抽奖工具。主持人在电脑上切换奖项、核对名单、查看记录，观众在大屏上同步看到奖品和中奖结果。
 
-### ✨ 核心特性
+无需注册或部署后端，打开网页就能按号码或名单抽奖。单屏也能使用。
 
-#### 🛡️ 密码学安全随机引擎
-- **摒弃 Math.random()**：底层采用密码学标准的安全随机数发生器 **Web Crypto API (CSPRNG)**，从硬件层面提取高熵随机噪声。
-- **拒绝采样算法**：彻底消除大基数下的“取模偏差”，确保每一个人或号码被抽中的概率具备完美的统计学均匀性。
-- **安全审计哈希**：每一轮抽奖均会生成独立的安全种子哈希（Seed Hash），并支持随日志导出，满足企业级防篡改的安全审计公证需求。
+## 先试抽一轮
 
-#### 🖥️ 跨屏大屏同步架构
-- **无感双轨同步**：支持一键开启独立的无界面“观众大屏”窗口。控制台的主题切换、语言重载、预设奖项展示均会毫秒级自动同步至大屏，实现后台精细控制、前台纯净展示。
-- **自适应弹性布局**：大屏及控制台的抽奖展示区采用动态 Flex/Grid 混合排布。能够完美兼容“2-4字汉字姓名”与“英数混合长工号”，且在多行换行时具备托底防抖设计，视觉效果严丝合缝。
+1. 打开 [在线版](https://t1mesx.github.io/Lottery-Pro/)，保留默认号码 **1–100**，将「单次抽取人数」改为 **3**。
+2. 在「奖项信息」填入「三等奖 · 咖啡礼盒」，点一下输入框外的空白处。
+3. 按一次 <kbd>空格</kbd> 开始滚动，再按一次开奖。按 <kbd>Enter</kbd> 关闭喜报，右侧日志会保留本轮结果。
 
-#### 🎭 沉浸式多媒体体验
-- **心理学悬念延迟**：运用认知心理学设计，当按下停止键时，摇奖音乐和画面瞬间定格，全场屏息 1.2 秒后，伴随着礼花与胜利音效轰出全屏喜报，最大化烘托现场氛围。
-- **三轨独立音频引擎**：系统支持背景音乐（BGM）、摇奖滚动音（Rolling）、中奖喜报音（Success）三轨独立控制。悬停可触发带有呼吸感的无级音量调节（默认采用 `0.618` 黄金比例音量），并自动保存音量偏好。
-- **全局拖拽交互网**：
-  - 🖼️ 拖入图片 -> 自动作为当前奖品图上屏，并应用智能 WebP 压缩机制。
-  - 📄 拖入名单 (`.xlsx`, `.csv`, `.txt`) -> 瞬间拦截、智能分割并静默去重。
-  - 🎵 拖入音频 (`.mp3`, `.flac`) -> 无缝热替换当前对应的音轨。
+开启「不重复模式」后，这一轮抽出的 3 个号码会从候选池中移除。双击摇奖区，可以核对剩下的 97 个号码。
 
-#### ⏪ 状态闭环与防呆安全锁
-- **误触安全防护**：内置“仅预设模式”开关。在此模式下，如果导播没有选中右侧的任何奖品页签，系统将直接拦截抽奖指令并弹出提示，告别高压环境下的“手抖抽空”。
-- **数据回滚**：支持在历史日志中一键“作废”或“恢复”某一轮记录。点击作废时，被抽中的人员会瞬间重返候选池，且控制台和大屏的奖品名、星级、大图也会瞬间逆向重载，让现场操作具备极高的容错率。
-- **自动缓存与快照**：配置变更和抽取操作实时写入浏览器 `LocalStorage`，即使意外断电、刷新网页，进度也能 100% 无损恢复。支持将所有状态打包为单个 `.json` 文件导出，实现跨电脑现场换机接力。
+## 同一轮抽奖，两个视角
 
----
+### 观众大屏 · 看结果
 
-### 🚀 极速上手
+将电脑的显示模式设为**扩展**，点击「导播大屏」，把新窗口拖到投影屏上，再点窗口右上角的「全屏」。观众能看到奖项、滚动过程和中奖结果，控制台上的名单与操作按钮留在主持人这边。
 
-#### 1. 运行方式
-直接使用现代浏览器（推荐 Chrome / Edge）打开单 HTML 文件即可。
+![影院模式下的观众大屏，三等奖咖啡礼盒的中奖号码为 27、50、62](docs/images/screen.jpg)
 
-#### 2. 名单导入指南
-系统支持 **数字区间抽取** 与 **名单模式**。
-若要导入名单，请点击 `[📥 导入名单]` 或直接将文件拖入巨大的蓝色摇奖区：
-- **Excel (.xlsx / .xls)**：系统严格且**仅解析 Sheet1 的 A列**。⚠️ 请务必删除第一行的表头，以免标题中奖！
-- **TXT / CSV**：支持换行、空格、全半角逗号作为分隔符，引擎将进行自动分割与去重。
+### 主持人控制台 · 准备下一轮
 
-#### 3. 音频资源自动载入 (可选)
-你只需在 HTML 文件的**同一文件夹目录下**放入以下三个文件，系统启动时将**全自动静默加载**：
-- `bgm.mp3`：全局循环背景音乐。
-- `rolling.mp3`：按下空格键开始滚动时的音效（如心跳加速声）。
-- `success.mp3`：停止滚动、开奖弹窗弹出瞬间的音效（如礼花绽放声）。
-*(若未放置文件系统依然正常运行，控制台亦支持直接拖拽音频热替换)*。
+右侧日志记录了刚才的 **27、50、62**，候选池还剩 **97/100**。选中「二等奖 · 无线耳机」后，下一轮的抽取人数就切换到了 **2**。多轮活动可以提前添加最多 20 个预设，按现场顺序切换。
 
----
+![主持人控制台，右上角选中二等奖，右下角保留三等奖记录](docs/images/console.jpg)
 
-### 📊 数据管理与导出
+> 双屏使用同一台电脑、同一浏览器打开的两个窗口。请允许网站弹出窗口。另一台设备单独打开网址会创建独立的抽奖场次。
 
-- **🎨 生成海报**：一键将最近 N 轮的有效中奖记录，生成排版精美、高度自适应的高清 `PNG` 公示海报，方便分发工作群。
-- **↓ 导出日志**：将所有历史记录（含有效/作废追踪、奖项明细、硬件哈希种子、余量快照）一键导出为规范的 `CSV` 审计报表。
+## 换成自己的活动
 
----
+| 你要做什么 | 操作 |
+| --- | --- |
+| 按入场券号码抽 | 设置起止号码。缺席号码可在「排除名单」里填写，例如 `4, 8-12, 44`。 |
+| 按名单抽 | 点击「导入名单」，或把文件拖到蓝色摇奖区。导入后双击摇奖区核对人数。 |
+| 提前排好奖项 | 填写奖品名、星级和人数，按需添加图片，点击「新增预设」。开启预设模式后，必须先选奖项才能抽奖。 |
+| 配置现场音效 | 仓库附带摇奖声和中奖声。背景音乐可通过「本地音乐」加载 MP3 或 FLAC，也可以在本地将 `bgm.mp3` 放到网页同目录。 |
+| 处理误操作 | 在日志中作废对应轮次，让中奖者回到候选池。需要时可恢复该轮记录。 |
+| 换电脑或公布结果 | 用 JSON 快照转移进度，用 CSV 日志核对记录，用 PNG 海报公布中奖结果。 |
 
-### ⚖️ 安全声明
+### 名单怎么准备
 
-本终端为纯前端架构（SPA），没有后端服务器，没有网络请求接口。所有运算、随机数生成及本地持久化存储均在您的浏览器本地沙盒中完成，从物理层面杜绝了数据外泄与后台暗箱操作的可能。
+- **Excel**（`.xlsx`、`.xls`）只读取第一张工作表的 **A 列**。从 A1 开始填写，删除表头，否则「姓名」也会参与抽奖。
+- **TXT / CSV** 支持换行、空白和中英文逗号分隔。建议一行一人。包含空格的姓名请使用 Excel。
+- **完全相同的条目会合并**。遇到同名参与者，建议写成 `林夏-017` 和 `林夏-042`，并在投屏前确认这些标识适合公开。
 
----
----
+### 现场快捷键
 
-## 🇺🇸 English Documentation
+| 按键 | 功能 | 按键 | 功能 |
+| --- | --- | --- | --- |
+| <kbd>Space</kbd> | 开始或停止抽奖 | <kbd>Enter</kbd> | 确认中奖喜报 |
+| <kbd>P</kbd> | 开关导播大屏 | <kbd>F</kbd> | 切换全屏 |
+| <kbd>D</kbd> | 切换明亮或影院模式 | <kbd>M</kbd> | 播放或暂停音乐 |
 
-### ✨ Core Features
+## 本地运行与数据说明
 
-#### 🛡️ Cryptographically Secure Engine
-- **Discard Math.random()**: Powered by the **Web Crypto API (CSPRNG)**, extracting high-entropy random noise from the hardware level.
-- **Rejection Sampling**: Completely eliminates modulo bias in large datasets, ensuring every person or number has a mathematically perfect, uniform probability of being drawn.
-- **Security Audit Hash**: Every draw generates an independent Seed Hash. This can be exported with the logs to meet enterprise-level anti-tampering and audit requirements.
+**现场网络不稳定？** 提前[下载当前源码](https://github.com/T1MESX/Lottery-Pro/archive/refs/heads/main.zip)，解压后用 Chrome 或 Edge 打开 [`index.html`](index.html)。把 `rolling.mp3` 和 `success.mp3` 保留在同一目录。Excel 导入依赖从 jsDelivr 加载的 SheetJS，请提前准备一份 TXT 或 CSV 名单，并在活动电脑上断网彩排。
 
-#### 🖥️ Cross-Screen Sync Architecture
-- **Seamless Dual-Track Sync**: Open a clean, UI-free "Audience Screen" window with a single click. Console operations (theme toggles, language switches, prize presets) sync to the audience screen in milliseconds, ensuring fine-grained backend control and pure frontend presentation.
-- **Adaptive Elastic Layout**: Both the audience and console screens use a dynamic Flex/Grid layout. It perfectly accommodates short names or long alphanumeric IDs, with an anti-jitter design during multi-line line breaks, ensuring flawless visual stability.
+<details>
+<summary><strong>如何替换活动标题和主办方？</strong></summary>
 
-#### 🎭 Immersive Multimedia Experience
-- **Psychological Suspense Delay**: Leveraging cognitive psychology, the rolling stops instantly when the key is pressed, freezing the screen for 1.2 seconds. This creates a moment of suspense before blasting the success modal and SFX, maximizing the live atmosphere.
-- **Three-Track Independent Audio**: Independent controls for Background Music (BGM), Rolling SFX, and Success SFX. Hovering over the buttons triggers a stepless volume control (defaulting to the `0.618` golden ratio) that auto-saves your preferences.
-- **Global Drag-and-Drop Network**:
-  - 🖼️ Drag an Image -> Automatically applies as the current prize with smart WebP compression.
-  - 📄 Drag a List (`.xlsx`, `.csv`, `.txt`) -> Instantly intercepts, intelligently splits, and silently removes duplicates.
-  - 🎵 Drag Audio (`.mp3`, `.flac`) -> Seamlessly hot-swaps the corresponding audio track.
+在本地的 <code>index.html</code> 中搜索 <code>SYS_CONFIG</code>，分别修改 <code>zh</code> 和 <code>en</code> 中的 <code>mainTitle</code>（主标题）、<code>subTitle</code>（活动名称）与 <code>footerOrg</code>（主办方）。保存并刷新本地页面即可。
 
-#### ⏪ State Closed-Loop & Failsafes
-- **Anti-Mis-touch Security Lock**: Built-in "Preset Only Mode". If the director fails to select a prize tab on the right, the system blocks the draw command and issues a warning, preventing empty draws under high-pressure environments.
-- **Causal Data Rollback**: Support for one-click "Invalidate" or "Restore" in the logs. When invalidated, drawn candidates instantly return to the pool, and the prize name, stars, and image are reverse-loaded to both screens, offering extremely high fault tolerance.
-- **Auto Cache & Snapshots**: Every setting and draw is written to the browser's `LocalStorage` in real-time. Even after power loss or accidental refresh, progress is 100% restored. You can export all states as a single `.json` file for cross-computer relays.
+</details>
+
+<details>
+<summary><strong>名单存在哪里？怎样备份？</strong></summary>
+
+名单解析与抽奖在浏览器本地完成。当前应用没有将名单和结果上传到项目后端的逻辑。访问在线版会请求 GitHub Pages，页面还会从 jsDelivr 加载 Excel 解析库。
+
+进度保存在浏览器的 <code>localStorage</code> 中。清除站点数据、更换浏览器或关闭隐私窗口可能导致进度丢失。正式抽奖前和重要轮次结束后，建议导出 JSON 快照。快照和日志可能包含个人信息，请妥善保存，反馈问题时请使用模拟数据。
+
+</details>
+
+<details>
+<summary><strong>中奖号码如何产生？日志可以验证什么？</strong></summary>
+
+程序使用 Web Crypto 的 <code>crypto.getRandomValues()</code> 和拒绝采样，从当前候选池中选取中奖者。单轮内不会重复抽取同一条目，跨轮排除由「不重复模式」控制。
+
+日志中标为 <code>Seed Hash</code> 的字段是单独生成的随机标识。它没有绑定候选名单和抽奖结果，不能用来复算中奖号码或证明记录未被修改。
+
+</details>
 
 ---
 
-### 🚀 Quick Start
-
-#### 1. How to Run
-Simply open the single HTML file using any modern browser (Chrome / Edge recommended).
-
-#### 2. List Import Guide
-The system supports **Number Range Mode** and **Custom List Mode**. 
-Click `[📥 IMPORT LIST]` or drag a file into the blue drawing area:
-- **Excel (.xlsx / .xls)**: The system strictly reads **ONLY Column A of Sheet1**. ⚠️ Please remove the header row to prevent it from being drawn!
-- **TXT / CSV**: Supports newlines, spaces, and commas as separators. The engine will automatically split and deduplicate.
-
-#### 3. Auto Audio Loading (Optional)
-Place the following three files in the **same directory** as the HTML file, and the system will **silently auto-load** them on startup:
-- `bgm.mp3`: Global looping background music.
-- `rolling.mp3`: The sound effect while the draw is rolling.
-- `success.mp3`: The celebratory sound effect when the result pops up.
-*(The system works perfectly without these files, and you can also drag & drop audio into the console to replace them).*
-
----
-
-### 📊 Data Management & Export
-
-- **🎨 Generate Posters**: One-click generation of beautifully formatted, highly adaptive HD `PNG` posters of recent winners for easy sharing.
-- **↓ Export Logs**: Export all histories (including valid/invalid tracks, prize details, hardware hashes, and remaining pool snapshots) as a standard `CSV` audit report.
-
----
-
-### ⚖️ Security Disclaimer
-
-This terminal is a pure frontend (SPA) architecture. There are no backend servers and no network requests. All computations, random number generation, and data persistence are isolated within your browser's local sandbox, physically eliminating any possibility of data leaks or backstage manipulation.
-
-## 👨‍💻 Author & License
-Designed by **T1MESX** | License: MIT
+由 [T1MESX](https://github.com/T1MESX) 开发 · [MIT 许可证](LICENSE) · [提交反馈](https://github.com/T1MESX/Lottery-Pro/issues)

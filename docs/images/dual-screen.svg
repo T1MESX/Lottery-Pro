@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 436" width="1440" height="436" role="img" aria-labelledby="title desc">
+  <title id="title">Lottery Pro · 双屏抽奖示意图</title>
+  <desc id="desc">主持人使用笔记本控制抽奖，观众大屏同步显示本轮的三个中奖号码 27、50、62。</desc>
+  <defs>
+    <linearGradient id="night" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#0e172c"/><stop offset="1" stop-color="#22385b"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#d7e4f4"/><stop offset="1" stop-color="#8194b1"/>
+    </linearGradient>
+    <g id="star"><path d="M0-16Q2-2 16 0Q2 2 0 16Q-2 2-16 0Q-2-2 0-16Z"/></g>
+  </defs>
+  <rect width="1440" height="436" rx="22" fill="url(#night)"/>
+  <svg x="0" y="0" width="1440" height="436" overflow="hidden">
+    <g fill="none" stroke="#7294c4" opacity=".14">
+      <circle cx="1070" cy="216" r="300"/><circle cx="1070" cy="216" r="338"/>
+      <circle cx="1070" cy="216" r="376"/><circle cx="1070" cy="216" r="414"/>
+    </g>
+  </svg>
+  <g font-family="Arial, 'Liberation Sans', sans-serif">
+    <g transform="translate(77 87) rotate(-10)">
+      <path d="M6 0H57Q63 0 63 6V13A7 7 0 0 0 63 27V34Q63 40 57 40H6Q0 40 0 34V27A7 7 0 0 0 0 13V6Q0 0 6 0" fill="#ffca50"/>
+      <path d="M44 3V37" stroke="#19283f" stroke-width="2" stroke-dasharray="4 3"/>
+      <use href="#star" x="23" y="20" fill="#19283f"/>
+    </g>
+    <text x="161" y="109" fill="#c7d6ec" font-weight="bold" font-size="22" letter-spacing="5">T1MESX</text>
+    <text x="72" y="236" font-size="103" font-weight="bold" letter-spacing="-4.5" fill="#f7faff">Lottery <tspan fill="#ffca50">Pro</tspan></text>
+    <text x="80" y="323" fill="#e2ebf8" font-size="37" letter-spacing="3" font-weight="bold" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">现场抽奖，双屏同步</text>
+    <!-- Audience display -->
+    <path fill="#94aacb" d="M1116 289H1186L1193 328H1109Z"/>
+    <rect x="1069" y="324" width="164" height="10" rx="5" fill="url(#metal)"/>
+    <rect x="930" y="61" width="442" height="239" rx="17" fill="#080f20" stroke="#718bac" stroke-width="3"/>
+    <rect x="942" y="73" width="418" height="215" rx="8" fill="#19263f"/>
+    <g fill="#ffca50" text-anchor="middle" font-weight="bold">
+      <text x="1151" y="139" font-size="22" letter-spacing="5">WINNERS</text>
+      <g fill="#29354a" stroke="#eeba4c" stroke-width="2">
+        <rect x="997" y="166" width="92" height="70" rx="10"/>
+        <rect x="1105" y="166" width="92" height="70" rx="10"/>
+        <rect x="1213" y="166" width="92" height="70" rx="10"/>
+      </g>
+      <g font-size="43"><text x="1043" y="216">27</text><text x="1151" y="216">50</text><text x="1259" y="216">62</text></g>
+      <use href="#star" x="1023" y="126"/><use href="#star" x="1279" y="126"/>
+    </g>
+    <g stroke-linecap="round" stroke-width="6">
+      <path d="M1004 104l-4-8M1301 148l6-6M878 86l-10-15M1386 265l9 5" stroke="#fc927f"/>
+      <path d="M1053 113l5-7M1251 104l-5-7M891 124l-16 6M1354 344l-6 11" stroke="#50cfbd"/>
+      <path d="M817 144l-9-5M1298 104l8-5M1391 110l9-11" stroke="#ffca50"/>
+    </g>
+    <!-- Operator view -->
+    <rect x="665" y="176" width="321" height="188" rx="15" fill="#0b1324" stroke="#93adcb" stroke-width="3"/>
+    <rect x="676" y="188" width="299" height="165" rx="6" fill="#f1f5fb"/>
+    <rect x="692" y="206" width="88" height="9" rx="4" fill="#304367"/>
+    <rect x="692" y="226" width="158" height="7" rx="3" fill="#c1cee0"/>
+    <rect x="692" y="248" width="158" height="52" rx="6" fill="#dce9fc"/>
+    <text x="771" y="284" font-size="27" text-anchor="middle" font-weight="bold" fill="#245ca7">27  50  62</text>
+    <rect x="692" y="313" width="104" height="24" rx="5" fill="#22b891"/>
+    <rect x="805" y="313" width="45" height="24" rx="5" fill="#6f96c8"/>
+    <g fill="#d6e1ef"><rect x="866" y="206" width="94" height="25" rx="5"/><rect x="866" y="239" width="94" height="25" rx="5"/><rect x="866" y="272" width="94" height="25" rx="5" fill="#ffcf65"/></g>
+    <path d="M868 317h89m-89 14h65" stroke="#aebfd8" stroke-width="7" stroke-linecap="round"/>
+    <path d="M639 359H1012Q1012 377 990 377H661Q639 377 639 359Z" fill="url(#metal)"/>
+    <path d="M792 359H859L854 365H797Z" fill="#7286a3"/>
+    <g fill="#ffcf65"><use href="#star" x="752" y="98"/><use href="#star" x="1324" y="366"/></g>
+  </g>
+</svg>
