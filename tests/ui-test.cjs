@@ -9,7 +9,12 @@ const home = path.resolve('index.html');
 const output = 'test-results';
 fs.mkdirSync(output,{recursive:true});
 const server = http.createServer((req,res) => {
-    if (!['/', '/index.html'].includes(new URL(req.url, 'http://localhost').pathname)) {
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    if (['/rolling.mp3','/success.mp3'].includes(pathname)) {
+        res.writeHead(200,{'Content-Type':'audio/mpeg'});
+        return fs.createReadStream(pathname.slice(1)).pipe(res);
+    }
+    if (!['/', '/index.html'].includes(pathname)) {
         res.writeHead(404);
         return res.end();
     }
@@ -25,11 +30,15 @@ async function run(browser,origin,offline) {
         page.on('pageerror',e=>errors.push(e.stack));
         page.on('dialog',d=>d.accept(d.type()==='prompt'?'1':undefined));
     });
+    if (!offline) await context.grantPermissions(['clipboard-read','clipboard-write']);
     const page = await context.newPage();
     const input = page.locator('#eventName');
     const text = id => page.locator('#'+id).textContent();
     const capture = async (name, target = page) => {
         await target.screenshot({path:path.join(output,name+'.png'),fullPage:true,animations:'disabled'});
+    };
+    const documentPreview = async (name, target) => {
+        await target.screenshot({path:path.join(output,name+'.jpg'),quality:94,fullPage:true,animations:'disabled'});
     };
     try {
         await page.goto(origin);
@@ -53,20 +62,34 @@ async function run(browser,origin,offline) {
         await input.fill('取消这次修改');
         await input.press('Escape');
         assert.equal(await text('activityTitle'),title);
+        await page.click('.stepper button:last-child');
+        assert.equal(await text('batchValue'),'2');
+        await page.click('.stepper button:first-child');
+        assert.equal(await text('batchValue'),'1');
+        await page.click('#statsBtn');
+        assert.equal(await page.locator('#metrics').isVisible(),true);
+        await page.click('#statsBtn');
         await page.click('.example-btn');
         await page.locator('.preset-item').first().click();
         assert.equal(await text('batchValue'),'3');
+        if (!offline) {
+            await page.locator('#notice').waitFor({state:'hidden'});
+            await capture('console-demo');
+        }
         await page.click('#themeBtn');
         if (!offline) await capture('console-night');
         const popup = context.waitForEvent('page');
         await page.click('#btnDirector');
         const screen = await popup;
         await screen.getByText(title,{exact:true}).waitFor();
+        if (!offline) await capture('audience-ready',screen);
         await input.fill('星光之夜 · 现场抽奖');
         assert.equal(await screen.locator('#activityTitle').textContent(),title);
         await input.blur();
         await screen.getByText('星光之夜 · 现场抽奖',{exact:true}).waitFor();
         await page.click('#inspectPool');
+        await page.click('#poolNext');
+        assert.equal(await text('poolPage'),'2 / 3');
         await page.fill('#poolQuery','99');
         assert.equal(await page.locator('.pool-badge').count(),1);
         assert.equal(await screen.locator('#poolModal').count(),0);
@@ -79,15 +102,45 @@ async function run(browser,origin,offline) {
         assert.equal(new Set(winners).size,3);
         assert.deepEqual(await screen.locator('#modalNumber span').allTextContents(),winners);
         assert.equal(await text('leftTotal'),'97');
-        if (!offline) await capture('audience',screen);
+        if (!offline) {
+            await capture('audience',screen);
+            await documentPreview('screen',screen);
+            await page.bringToFront();
+            await page.click('#copyWinners');
+            await page.waitForFunction(()=>document.querySelector('#notice').innerText.includes('复制'));
+            assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),winners.join('\n'));
+        }
         await page.click('#modalCloseBtn');
         await screen.locator('#resultModal').waitFor({state:'hidden'});
+        if (!offline) {
+            await page.locator('.preset-item').nth(1).click();
+            await page.locator('#notice').waitFor({state:'hidden'});
+            await page.click('#themeBtn');
+            await page.mouse.move(1,1);
+            await documentPreview('console',page);
+            await page.locator('.preset-item').nth(1).click();
+        }
         await page.click('#btnDirector');
         await page.click('.invalid-btn');
         assert.equal(await text('leftTotal'),'100');
         await page.click('.invalid-btn');
         assert.equal(await text('leftTotal'),'97');
-        if (offline) return;
+        if (offline) {
+            await page.waitForFunction(()=>document.querySelector('#rollingAudio').readyState>=2);
+            await page.click('#volControlGroup summary');
+            await page.click('#musicBtn');
+            await page.locator('#musicBtn[aria-pressed=true]').waitFor();
+            await page.click('#musicBtn');
+            await page.click('#volControlGroup summary');
+            await page.fill('#excludeNum','1, 4-6');
+            await page.click('#btnResetUI');
+            assert.equal(await text('leftTotal'),'96');
+            await input.fill('');
+            await input.press('Enter');
+            assert.equal(await text('activityTitle'),'幸运抽奖');
+            console.log('Passed local file mode, paired screen, effects toggle, pool reset and subtitle reset.');
+            return;
+        }
         const download = async selector => {
             const pending = page.waitForEvent('download');
             await page.click(selector);
@@ -108,7 +161,7 @@ async function run(browser,origin,offline) {
         assert.equal(await text('leftTotal'),'3');
         await page.click('#langBtn');
         assert.equal(await text('activityTitle'),state.eventName);
-        await page.click('#statsTitleWrap h2');
+        assert.equal(await page.locator('#statsBtn').isVisible(),false);
         await page.setViewportSize({width:390,height:844});
         await capture('english-mobile');
         await page.locator('#importStateInput').setInputFiles(await backup.path());
@@ -117,6 +170,10 @@ async function run(browser,origin,offline) {
         console.log('Passed subtitle, paired screen, draw, rollback, snapshot, CSV, poster and list checks.');
     } catch(err) {
         await capture('failure-'+(offline?'file':'http')).catch(()=>{});
+        for (const tab of context.pages()) console.log('UI state',await tab.evaluate(()=>({
+            mode:location.protocol, title:document.querySelector('#activityTitle')?.textContent,
+            origin:location.origin, paired:!!window.opener, status:document.querySelector('#notice')?.textContent
+        })).catch(()=>({})));
         throw err;
     } finally {
         await context.close();

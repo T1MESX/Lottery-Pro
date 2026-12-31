@@ -179,7 +179,21 @@
         .preset-info {flex:1;min-width:0}
         .preset-name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600}
         .preset-sub,.preset-controls {display:flex;gap:7px;align-items:center}
-        .preset-sub {font-size:12px;color:var(--text-muted);margin-top:2px}
+        .preset-sub {font-size:12px;color:var(--text-muted);margin-top:2px;white-space:nowrap}
+        .preset-list {container-type:inline-size}
+        .preset-move-group {display:grid;grid-template-rows:repeat(2,17px)}
+        .preset-move-btn:hover {color:var(--gold)}
+        @container (min-width:344px) {
+            .preset-item {padding:6px;gap:9px}
+            .preset-info {display:flex;align-items:center;gap:8px}
+            .preset-name {flex:1}
+            .preset-sub {margin:0;gap:5px}
+        }
+        @container (max-width:343px) {
+            .preset-item {gap:7px;padding:5px 3px}
+            .preset-seq {width:25px;height:29px}
+            .preset-sub {gap:4px;font-size:11px}
+        }
         .preset-thumb {width:39px;height:39px;object-fit:contain;border-radius:5px}
         .preset-move-btn svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
         .preset-controls,.preset-badge-del {color:var(--text-light)}
@@ -293,6 +307,9 @@
             .switches {padding-top:11px}
             #rightPanelWrapper {grid-template-rows:minmax(203px,.76fr) minmax(320px,1.24fr)}
             .totals {padding:9px 0}
+            .preset-panel .panel-head {padding-bottom:9px;margin-bottom:5px}
+            .panel.preset-panel {padding-bottom:9px}
+            .preset-list .preset-item {padding:3px 5px}
             .empty-art {height:47px}
             footer {padding:12px 2px 16px}
         }
@@ -850,11 +867,11 @@
                 paths.push('<path d="M -24 ' + (95 + y) + ' C 90 ' + (334 - y) + ' 156 ' +
                     (140 + y * .7) + ' 354 392" opacity="' + (.44 - i * .014) + '"/>');
             }
-            const stars = [[48,96,6],[145,150,10],[238,65,5],[96,242,3],[287,281,5],[212,206,3],[159,310,7],[326,46,3],[65,175,2],[210,126,3]];
+            const stars = [[48,96,6],[145,150,10],[238,65,5],[96,242,3],[287,281,5],[212,206,3],[178,273,6],[326,46,3],[65,175,2],[210,126,3]];
             const shine = stars.map(([x,y,r]) => '<path transform="translate(' + x + ' ' + y + ') scale(' +
                 r / 10 + ')" d="M0 -11Q1 -1 9 0Q1 1 0 11Q-1 1 -9 0Q-1 -1 0 -11" fill="#ffe3ac"/>');
             for (let i=1; i<=65; i++) {
-                shine.push('<circle cx="' + (i*47 % 341) + '" cy="' + (i*i*11 % 345) +
+                shine.push('<circle cx="' + (i*47 % 341) + '" cy="' + (38+i*i*11 % 249) +
                     '" r="' + (i%3*.42+.45) + '" fill="#ffe1a3" opacity="' + (.2+(i%6)*.1) + '"/>');
             }
             art.innerHTML = '<defs><g id="sideArt"><g stroke="#d5b171" stroke-width=".8" fill="none">' +
@@ -907,7 +924,8 @@
         }
         function updateMusicUI() {
             if (!$('musicBtn')) return;
-            $('musicBtn').textContent = isMusicPlaying ? tr('暂停音乐','Pause music') : tr('播放音乐','Play music');
+            $('musicBtn').textContent = isMusicPlaying ? tr('关闭音频','Mute audio') : tr('开启音频','Enable audio');
+            $('musicBtn').setAttribute('aria-pressed',String(isMusicPlaying));
             $('volControlGroup').classList.toggle('playing',isMusicPlaying);
         }
         function localize() {
@@ -1120,7 +1138,10 @@
             },800);
         }
         window.addEventListener('message',e => {
-            if (e.origin !== location.origin || !e.data || !e.source) return;
+            if (!e.data || !e.source) return;
+            // A local file can report file:// for location.origin and "null" for MessageEvent.origin.
+            const local = location.protocol === 'file:';
+            if (local ? !['null','file://'].includes(e.origin) : e.origin !== location.origin) return;
             if (isScreenMode && e.source === window.opener) executeSignal(e.data);
             if (!isScreenMode && e.source === directorWin && e.data.action === 'READY') syncAudience();
         });
@@ -1143,6 +1164,7 @@
             $('versionText').textContent = SYS_CONFIG.version;
             initEventEditor();
             $('batchNum').addEventListener('input',updateDrawUI);
+            $('batchNum').addEventListener('blur',updateDrawUI);
             $('presetModeOnly').addEventListener('change',saveState);
             $('poolQuery').addEventListener('keydown',e => { if (e.key === 'Escape') closePoolModal(); });
             $('numberDisplay').addEventListener('dblclick',showCandidates);
@@ -1413,28 +1435,31 @@
                         updateMusicUI();
                     }).catch(e => {
                         console.log("Audio play failed:", e);
-                        alert(t('noMusic'));
-                        isMusicPlaying = false;
+                        isMusicPlaying = [rollingAudio,successAudio].some(track => track?.readyState >= 2);
+                        if (isMusicPlaying) {
+                            notify(tr('已开启抽奖音效，可另行载入背景音乐','Sound effects enabled. You can also load a music track.'));
+                        } else {
+                            alert(t('noMusic'));
+                        }
                         updateMusicUI();
                     });
                 }
             }
 
             window.toggleMusic = function() {
-                const btn = document.getElementById('musicBtn');
                 if (isMusicPlaying) {
                     if(audioEl) audioEl.pause();
                     if(rollingAudio) rollingAudio.pause();
                     if(successAudio) successAudio.pause();
                     isMusicPlaying = false;
-                updateMusicUI();
+                    updateMusicUI();
                 } else {
                     window.playMusic();
                 }
             }
 
             window.resumeBGMWithFade = function() {
-                if (!isMusicPlaying || !audioEl) return;
+                if (!isMusicPlaying || !audioEl || audioEl.error) return;
                 audioEl.volume = 0;
                 const playPromise = audioEl.play();
                 if (playPromise !== undefined) {
@@ -1946,7 +1971,6 @@
                 }
 
                 let starStr = p.stars > 0 ? `<span style="color:#f59e0b">${'★'.repeat(p.stars)}</span>` : '';
-                // 💡 修复 2：控制台页签列表数量标识改为蓝框格式
                 let batchStr = `×${p.batch}`;
                 let imgTag = p.image ? `<img src="${escapeText(p.image)}" class="preset-thumb">` : '';
                 let displayName = p.note || (currentLang === 'zh' ? '未命名奖项' : 'Unnamed Prize');
@@ -1966,6 +1990,7 @@
                         </div>
                     </div>
                 `;
+                li.querySelector('.preset-name').title = displayName;
                 list.appendChild(li);
             });
         }
@@ -2246,14 +2271,11 @@
 
             if (isCustomPool) {
                 excludes = [...customPoolExcluded];
-
+                const blocked = new Set(excludes), drawn = new Set(globalDrawnHistory);
                 let total = customPoolOrigin.length;
                 let remaining = 0;
                 customPoolOrigin.forEach(item => {
-                    if (!excludes.includes(String(item))) {
-                        if (noRepeat) { if (!globalDrawnHistory.includes(item)) remaining++; }
-                        else { remaining++; }
-                    }
+                    if (!blocked.has(String(item)) && (!noRepeat || !drawn.has(item))) remaining++;
                 });
                 return { total, remaining, excludes, min: null, max: null, theoryMean: '--', theoryVariance: '--' };
 
@@ -2571,7 +2593,7 @@
                     let pHtml = '';
                     if (note || stars > 0 || activeImgBase64) {
                         const sStr = (stars > 0) ? '<span style="color:#f59e0b; text-shadow: 0 2px 4px rgba(245,158,11,0.3);">★</span>'.repeat(stars) + '<span style="color:var(--text-light);">★</span>'.repeat(5-stars) : '';
-                        const imgHtml = activeImgBase64 ? `<img src="${activeImgBase64}" class="modal-prize-img-preview">` : '';
+                        const imgHtml = activeImgBase64 ? `<img src="${escapeText(activeImgBase64)}" class="modal-prize-img-preview">` : '';
                         const nStr = note ? `${escapeText(note)}` : '';
                         let textPart = (note || stars > 0) ? `<div class="modal-prize-highlight-text">${nStr}&nbsp;&nbsp;<span style="font-size:1.1em;">${sStr}</span></div>` : '';
                         pHtml = `<div class="modal-prize-box">${imgHtml}${textPart}</div>`;
@@ -2595,8 +2617,8 @@
                     if (stars > 0) { const sh = document.getElementById('shakeContainer'); if(sh){ sh.classList.add('modal-epic-shake'); setTimeout(() => sh.classList.remove('modal-epic-shake'), 700); } }
                     if (stars === 5 && (!directorWin || directorWin.closed)) fireConfettiEngine();
 
-                    isSettling = false; 
-                updateDrawUI();
+                    isSettling = false;
+                    updateDrawUI();
                     saveState();
                 }, 1200);
             }
@@ -2609,8 +2631,10 @@
 
             updateWaitingText();
 
-            sendSignal('SYNC_PRIZE', { note: '', stars: 0, image: null, batch: 1 });
-            sendSignal('CLOSE_MODAL', {});
+            if (!isScreenMode) {
+                sendSignal('CLOSE_MODAL', {});
+                broadcastPrize($('prizeNote').value.trim(), currentStars, currentImageBase64, $('batchNum').value);
+            }
         }
 
         function closePoolModal() {
@@ -2623,10 +2647,7 @@
             if (isRunning) return;
             if (!confirm(t('alertReset'))) return;
 
-            const exc = document.getElementById('excludeNum');
-            if(exc) exc.value = '';
-            lastExclude = '';
-
+            // Keep the exclusions promised in the confirmation, in both list and number modes.
             performSilentReset();
             const stats = getPoolStats();
             addSystemRecord(t('logReset', {rem: stats.remaining, tot: stats.total}));
